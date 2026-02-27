@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Pivot Point Calculator | حاسبة نقطة المحور</title>
+  <meta name="description" content="Free pivot point calculator. Classic, Fibonacci, Camarilla, Woodie, DeMark. Support and resistance for day trading. حاسبة نقطة المحور مجانية.">
+  <meta name="keywords" content="pivot point calculator, support resistance, forex pivot, fibonacci pivot, حاسبة نقطة المحور، الدعم والمقاومة">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { padding: 2rem 0; }
+    .calc-card { max-width: 640px; margin: 0 auto; }
+    .result-panel { display: none; margin-top: 1.5rem; }
+    .pivot-table { width: 100%; }
+    .pivot-table .resistance { color: #dc3545; }
+    .pivot-table .support { color: #198754; }
+    .pivot-table .pivot { font-weight: 700; }
+    .footer-link { margin-top: 2rem; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="calc-card">
+      <h1 class="h4 mb-2">Free Pivot Point Calculator</h1>
+      <p class="text-muted small mb-3">حاسبة نقطة المحور — Support and resistance from High, Low, Close.</p>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">High</label>
+          <input type="number" class="form-control" id="pvtHigh" value="1.09500" step="0.00001">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Low</label>
+          <input type="number" class="form-control" id="pvtLow" value="1.08000" step="0.00001">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Close</label>
+          <input type="number" class="form-control" id="pvtClose" value="1.09200" step="0.00001">
+        </div>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Method</label>
+          <select class="form-select" id="pvtMethod">
+            <option value="classic">Classic</option>
+            <option value="fibonacci">Fibonacci</option>
+            <option value="camarilla">Camarilla</option>
+            <option value="woodie">Woodie</option>
+            <option value="demark">DeMark</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Decimals</label>
+          <select class="form-select" id="pvtDecimals">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calculatePivots()">Calculate pivot levels</button>
+
+      <div id="pvtResults" class="result-panel">
+        <table class="table table-sm pivot-table mt-3">
+          <thead><tr><th>Level</th><th>Price</th></tr></thead>
+          <tbody id="pvtTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="footer-link text-center text-muted">
+      More tools: <a href="https://forextradelab.com">Forex Trade Lab</a> — Lot calculator, pip value, P/L calculator.
+    </p>
+  </div>
+
+  <script>
+    var labels = { R3: 'R3', R2: 'R2', R1: 'R1', PP: 'Pivot', S1: 'S1', S2: 'S2', S3: 'S3', R4: 'R4', S4: 'S4' };
+
+    function calculatePivots() {
+      var high = parseFloat(document.getElementById('pvtHigh').value);
+      var low = parseFloat(document.getElementById('pvtLow').value);
+      var close = parseFloat(document.getElementById('pvtClose').value);
+      var open = (document.getElementById('pvtOpen') && document.getElementById('pvtOpen').value) ? parseFloat(document.getElementById('pvtOpen').value) : (high + low) / 2;
+      var method = document.getElementById('pvtMethod').value;
+      var decimals = parseInt(document.getElementById('pvtDecimals').value);
+
+      if (!high || !low || !close || isNaN(high) || isNaN(low) || isNaN(close)) {
+        alert('Please enter valid High, Low and Close.');
+        return;
+      }
+
+      var levels = [];
+      var pp, range;
+
+      if (method === 'classic') {
+        pp = (high + low + close) / 3;
+        range = high - low;
+        levels = [
+          { name: 'R3', value: high + 2 * (pp - low), type: 'resistance' },
+          { name: 'R2', value: pp + range, type: 'resistance' },
+          { name: 'R1', value: 2 * pp - low, type: 'resistance' },
+          { name: 'Pivot', value: pp, type: 'pivot' },
+          { name: 'S1', value: 2 * pp - high, type: 'support' },
+          { name: 'S2', value: pp - range, type: 'support' },
+          { name: 'S3', value: low - 2 * (high - pp), type: 'support' }
+        ];
+      } else if (method === 'fibonacci') {
+        pp = (high + low + close) / 3;
+        range = high - low;
+        levels = [
+          { name: 'R3', value: pp + range * 1.000, type: 'resistance' },
+          { name: 'R2', value: pp + range * 0.618, type: 'resistance' },
+          { name: 'R1', value: pp + range * 0.382, type: 'resistance' },
+          { name: 'Pivot', value: pp, type: 'pivot' },
+          { name: 'S1', value: pp - range * 0.382, type: 'support' },
+          { name: 'S2', value: pp - range * 0.618, type: 'support' },
+          { name: 'S3', value: pp - range * 1.000, type: 'support' }
+        ];
+      } else if (method === 'camarilla') {
+        pp = (high + low + close) / 3;
+        range = high - low;
+        levels = [
+          { name: 'R4', value: close + range * 1.1 / 2, type: 'resistance' },
+          { name: 'R3', value: close + range * 1.1 / 4, type: 'resistance' },
+          { name: 'R2', value: close + range * 1.1 / 6, type: 'resistance' },
+          { name: 'R1', value: close + range * 1.1 / 12, type: 'resistance' },
+          { name: 'Pivot', value: pp, type: 'pivot' },
+          { name: 'S1', value: close - range * 1.1 / 12, type: 'support' },
+          { name: 'S2', value: close - range * 1.1 / 6, type: 'support' },
+          { name: 'S3', value: close - range * 1.1 / 4, type: 'support' },
+          { name: 'S4', value: close - range * 1.1 / 2, type: 'support' }
+        ];
+      } else if (method === 'woodie') {
+        pp = (high + low + 2 * close) / 4;
+        range = high - low;
+        levels = [
+          { name: 'R3', value: high + 2 * (pp - low), type: 'resistance' },
+          { name: 'R2', value: pp + range, type: 'resistance' },
+          { name: 'R1', value: 2 * pp - low, type: 'resistance' },
+          { name: 'Pivot', value: pp, type: 'pivot' },
+          { name: 'S1', value: 2 * pp - high, type: 'support' },
+          { name: 'S2', value: pp - range, type: 'support' },
+          { name: 'S3', value: low - 2 * (high - pp), type: 'support' }
+        ];
+      } else if (method === 'demark') {
+        var x = close < open ? high + 2 * low + close : (close > open ? 2 * high + low + close : high + low + 2 * close);
+        pp = x / 4;
+        levels = [
+          { name: 'R1', value: x / 2 - low, type: 'resistance' },
+          { name: 'Pivot', value: pp, type: 'pivot' },
+          { name: 'S1', value: x / 2 - high, type: 'support' }
+        ];
+      }
+
+      var tbody = document.getElementById('pvtTableBody');
+      tbody.innerHTML = '';
+      levels.forEach(function(level) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td class="' + level.type + '">' + level.name + '</td><td class="' + level.type + '">' + level.value.toFixed(decimals) + '</td>';
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('pvtResults').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
